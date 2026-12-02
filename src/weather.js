@@ -39,3 +39,16 @@ export function describe(code, isDay = 1) {
   if (code <= 86) return { icon: '🌨️', label: 'Snow showers' };
   return { icon: '⛈️', label: 'Thunderstorm' };
 }
+
+// Which animated background to show for a weather code.
+export function scene(code) {
+  if (code === 0) return 'clear';
+  if (code <= 2) return 'partly';
+  if (code === 3) return 'cloudy';
+  if (code <= 48) return 'fog';
+  if (code <= 67) return 'rain';
+  if (code <= 77) return 'snow';
+  if (code <= 82) return 'rain';
+  if (code <= 86) return 'snow';
+  return 'storm';
+}

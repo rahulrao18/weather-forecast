@@ -1,0 +1,90 @@
+/* Weather backgrounds. Colours stay deep enough for white text. */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(var(--top), var(--bottom));
+}
+.scene i, .scene div { position: absolute; }
+
+.clear.day { --top: #0b5cad; --bottom: #c2701c; }
+.partly.day { --top: #1d5f99; --bottom: #55809f; }
+.clear.night, .partly.night { --top: #050818; --bottom: #1e2a5a; }
+.cloudy.day { --top: #47566b; --bottom: #6b7a8f; }
+.rain.day { --top: #1f2d44; --bottom: #46607a; }
+.snow.day { --top: #4a6285; --bottom: #7f97b5; }
+.fog.day { --top: #56606b; --bottom: #868e96; }
+.storm { --top: #0f1020; --bottom: #35304f; }
+.cloudy.night, .rain.night, .snow.night, .fog.night { --top: #0b1020; --bottom: #2b3448; }
+
+.sun {
+  top: -90px; right: -90px; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, #fff7ae 0 30%, #fbbf24 45%, transparent 70%);
+}
+.sun::before {
+  content: ""; position: absolute; inset: -80%; border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 236 150 / .18) 0 8deg, transparent 8deg 24deg);
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+}
+.moon {
+  top: 170px; right: 6%; width: 70px; height: 70px; border-radius: 50%;
+  box-shadow: -18px 12px 0 0 #f1f5f9;
+  filter: drop-shadow(0 0 14px #cbd5e1);
+}
+.star { width: 2px; height: 2px; border-radius: 50%; background: #fff; }
+
+.cloud {
+  left: 0; width: 220px; height: 70px; border-radius: 70px;
+  background: #fff; opacity: .22; filter: blur(6px);
+}
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.cloud::before { width: 100px; height: 100px; left: 35px; top: -45px; }
+.cloud::after { width: 70px; height: 70px; right: 35px; top: -28px; }
+.cloud-1 { top: 8%; translate: 5vw; }
+.cloud-2 { top: 28%; translate: 60vw; scale: 1.4; }
+.cloud-3 { top: 55%; translate: 25vw; scale: .8; }
+.cloud-4 { top: 78%; translate: 75vw; scale: 1.2; }
+.rain .cloud, .storm .cloud { background: #94a3b8; }
+
+.drop { top: -10%; width: 2px; height: 22px; background: linear-gradient(transparent, #bfdbfe); opacity: .6; }
+.flake { top: -5%; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .8; }
+
+.mist {
+  left: -50%; width: 200%; height: 140px; filter: blur(30px);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent 50%, rgb(255 255 255 / .3), transparent);
+}
+.mist-1 { top: 15%; }
+.mist-2 { top: 45%; }
+.mist-3 { top: 72%; }
+
+.lightning { inset: 0; background: #e0e7ff; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene { animation: fade 1s ease-out; }
+  .sun { animation: pulse-sun 5s ease-in-out infinite; }
+  .sun::before { animation: spin 40s linear infinite; }
+  .star { animation: twinkle ease-in-out infinite; }
+  /* Moving clouds start off screen, replacing the static positions above. */
+  .cloud { animation: sail 60s linear infinite; }
+  .cloud-1 { animation-delay: -20s; }
+  .cloud-2 { animation-duration: 85s; animation-delay: -40s; }
+  .cloud-3 { animation-duration: 45s; animation-delay: -10s; }
+  .cloud-4 { animation-duration: 70s; animation-delay: -55s; }
+  .drop { animation: fall linear infinite; }
+  .flake { animation: snowfall linear infinite; }
+  .mist { animation: roll 18s ease-in-out infinite alternate; }
+  .mist-2 { animation-duration: 25s; animation-direction: alternate-reverse; }
+  .lightning { animation: flash 7s linear infinite; }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pulse-sun { 50% { scale: 1.12; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes twinkle { 50% { opacity: .15; } }
+@keyframes sail { from { translate: -320px; } to { translate: calc(100vw + 120px); } }
+@keyframes fall { to { transform: translate(-40px, 120vh); } }
+@keyframes snowfall { 50% { translate: 30px; } to { transform: translateY(110vh); } }
+@keyframes roll { to { transform: translateX(30%); } }
+@keyframes flash { 0%, 91%, 94%, 100% { opacity: 0; } 92%, 95% { opacity: .6; } }

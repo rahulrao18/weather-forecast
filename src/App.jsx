@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { describe, findCity, getForecast } from './weather';
+import { describe, findCity, getForecast, scene } from './weather';
+import WeatherBackground from './WeatherBackground.jsx';
 
 const DEFAULT_PLACE = { name: 'London', country: 'United Kingdom', latitude: 51.5085, longitude: -0.1257 };
 
@@ -83,6 +84,7 @@ export default function App() {
 
   return (
     <main>
+      {data && <WeatherBackground scene={scene(data.current.weather_code)} isDay={data.current.is_day === 1} />}
       <form className="search glass" onSubmit={search}>
         <input
           value={query}
@@ -113,6 +115,7 @@ export default function App() {
               {formatDate(data.current.time, { weekday: 'long', day: 'numeric', month: 'long' })}
             </p>
           )}
+          {data && <p className="muted">⛰️ {Math.round(data.elevation)} m above sea level</p>}
         </div>
         <div className="toggle" role="group" aria-label="Temperature unit">
           {[['celsius', '°C'], ['fahrenheit', '°F']].map(([value, label]) => (
@@ -180,6 +183,7 @@ export default function App() {
 
       <footer>
         Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>
+        <p><small>© {new Date().getFullYear()} Rahul Rao. All rights reserved.</small></p>
       </footer>
     </main>
   );
