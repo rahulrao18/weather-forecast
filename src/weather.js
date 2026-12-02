@@ -1,3 +1,5 @@
+import { POLLUTANT_KEYS, indianAqi } from './aqi.js';
+
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -51,4 +53,17 @@ export function scene(code) {
   if (code <= 82) return 'rain';
   if (code <= 86) return 'snow';
   return 'storm';
+}
+
+export async function getAirQuality({ latitude, longitude }) {
+  const params = new URLSearchParams({
+    latitude,
+    longitude,
+    hourly: POLLUTANT_KEYS.join(','),
+    past_days: '1',
+    forecast_days: '1',
+    timeformat: 'unixtime',
+  });
+  const { hourly } = await getJson(`https://air-quality-api.open-meteo.com/v1/air-quality?${params}`);
+  return indianAqi(hourly, Date.now() / 1000);
 }

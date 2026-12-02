@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { describe, findCity, getForecast, scene } from './weather';
 import WeatherBackground from './WeatherBackground.jsx';
+import WeatherMap from './WeatherMap.jsx';
+import AirQuality from './AirQuality.jsx';
 
 const DEFAULT_PLACE = { name: 'London', country: 'United Kingdom', latitude: 51.5085, longitude: -0.1257 };
 
@@ -10,6 +12,18 @@ function savedPlace() {
   } catch {
     return DEFAULT_PLACE;
   }
+}
+
+// Whether to start with the dark map, before any weather has loaded.
+function savedNight() {
+  try {
+    const saved = localStorage.getItem('night');
+    if (saved !== null) return saved === 'true';
+  } catch {
+    // Fall through to the clock.
+  }
+  const hour = new Date().getHours();
+  return hour < 6 || hour >= 18;
 }
 
 // API dates are already local to the city, so format them in UTC to keep the same day.
@@ -23,13 +37,23 @@ export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [startNight] = useState(savedNight);
+  const night = data ? data.current.is_day === 0 : startNight;
+
+  useEffect(() => {
+    if (!data) return;
+    try {
+      localStorage.setItem('night', String(data.current.is_day === 0));
+    } catch {
+      // Storage can be blocked; the app still works without it.
+    }
+  }, [data]);
 
   useEffect(() => {
     let stale = false;
-    setData(null);
     setError('');
     getForecast(place, unit)
-      .then((result) => !stale && setData(result))
+      .then((result) => !stale && setData({ ...result, place }))
       .catch((err) => !stale && setError(err.message));
     try {
       localStorage.setItem('place', JSON.stringify(place));
@@ -78,6 +102,8 @@ export default function App() {
 
   const now = data && describe(data.current.weather_code, data.current.is_day);
   const daily = data?.daily;
+  // The place the visible numbers belong to.
+  const shown = data?.place ?? place;
   // Scale for the temperature range bars.
   const weekMin = daily && Math.min(...daily.temperature_2m_min);
   const weekRange = daily && (Math.max(...daily.temperature_2m_max) - weekMin || 1);
@@ -85,31 +111,48 @@ export default function App() {
   return (
     <main>
       {data && <WeatherBackground scene={scene(data.current.weather_code)} isDay={data.current.is_day === 1} />}
-      <form className="search glass" onSubmit={search}>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search city"
-          aria-label="City name"
+
+      <div className={night ? 'stage night' : 'stage'}>
+        <WeatherMap
+          latitude={place.latitude}
+          longitude={place.longitude}
+          label={
+            data && data.place === place
+              ? `${now.icon} ${Math.round(data.current.temperature_2m)}° ${place.name}`
+              : 'Loading...'
+          }
+          onPick={(latitude, longitude) => setPlace({ name: 'Selected location', latitude, longitude })}
         />
-        <button
-          type="button"
-          className="round"
-          onClick={useMyLocation}
-          disabled={busy}
-          title="My location"
-          aria-label="My location"
-        >
-          📍
-        </button>
-        <button className="round" disabled={busy} title="Search" aria-label="Search">
-          🔍
-        </button>
-      </form>
+        <form className="search glass" onSubmit={search}>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search city"
+            aria-label="City name"
+          />
+          <button
+            type="button"
+            className="round"
+            onClick={useMyLocation}
+            disabled={busy}
+            title="My location"
+            aria-label="My location"
+          >
+            📍
+          </button>
+          <button className="round" disabled={busy} title="Search" aria-label="Search">
+            🔍
+          </button>
+        </form>
+      </div>
+      <p className="hint">
+        Tap the map for weather there · ©{' '}
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors
+      </p>
 
       <header>
         <div>
-          <h1>{[place.name, place.country].filter(Boolean).join(', ')}</h1>
+          <h1>{[...new Set([shown.name, shown.admin1, shown.country])].filter(Boolean).join(', ')}</h1>
           {data && (
             <p className="muted">
               {formatDate(data.current.time, { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -130,7 +173,8 @@ export default function App() {
       {!data && !error && <p className="loading">Loading...</p>}
 
       {data && (
-        <>
+        // The key replays the entrance animations for each new place.
+        <Fragment key={`${shown.latitude},${shown.longitude}`}>
           <section className="hero">
             <div className="icon" aria-hidden="true">{now.icon}</div>
             <div className="temp">{Math.round(data.current.temperature_2m)}°</div>
@@ -151,6 +195,8 @@ export default function App() {
               <dd>{Math.round(data.current.wind_speed_10m)} km/h</dd>
             </div>
           </dl>
+
+          <AirQuality latitude={shown.latitude} longitude={shown.longitude} />
 
           <section className="forecast glass">
             <h2>7-day forecast</h2>
@@ -178,11 +224,11 @@ export default function App() {
               })}
             </ul>
           </section>
-        </>
+        </Fragment>
       )}
 
       <footer>
-        Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>
+        Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> · Air quality: CAMS
         <p><small>© {new Date().getFullYear()} Rahul Rao. All rights reserved.</small></p>
       </footer>
     </main>
