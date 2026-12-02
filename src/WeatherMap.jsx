@@ -18,6 +18,7 @@ export default function WeatherMap({ latitude, longitude, label, onPick }) {
       maxZoom: 19,
     }).addTo(map.current);
     pin.current = L.circleMarker([latitude, longitude], {
+      className: 'pin',
       radius: 9,
       color: '#fff',
       weight: 3,

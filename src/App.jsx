@@ -3,6 +3,7 @@ import { describe, findCity, getForecast, scene } from './weather';
 import WeatherBackground from './WeatherBackground.jsx';
 import WeatherMap from './WeatherMap.jsx';
 import AirQuality from './AirQuality.jsx';
+import CountUp from './CountUp.jsx';
 
 const DEFAULT_PLACE = { name: 'London', country: 'United Kingdom', latitude: 51.5085, longitude: -0.1257 };
 
@@ -104,6 +105,10 @@ export default function App() {
   const daily = data?.daily;
   // The place the visible numbers belong to.
   const shown = data?.place ?? place;
+  // State and country, without repeating the city name (as in Delhi, Delhi).
+  const region = [...new Set([shown.admin1, shown.country])]
+    .filter((part) => part && part !== shown.name)
+    .join(', ');
   // Scale for the temperature range bars.
   const weekMin = daily && Math.min(...daily.temperature_2m_min);
   const weekRange = daily && (Math.max(...daily.temperature_2m_max) - weekMin || 1);
@@ -123,6 +128,7 @@ export default function App() {
           }
           onPick={(latitude, longitude) => setPlace({ name: 'Selected location', latitude, longitude })}
         />
+        <a className="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
         <form className="search glass" onSubmit={search}>
           <input
             value={query}
@@ -145,20 +151,16 @@ export default function App() {
           </button>
         </form>
       </div>
-      <p className="hint">
-        Tap the map for weather there · ©{' '}
-        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors
-      </p>
-
       <header>
-        <div>
-          <h1>{[...new Set([shown.name, shown.admin1, shown.country])].filter(Boolean).join(', ')}</h1>
+        <div className="place">
+          <h1>{shown.name}</h1>
+          {region && <p className="region">{region}</p>}
           {data && (
-            <p className="muted">
-              {formatDate(data.current.time, { weekday: 'long', day: 'numeric', month: 'long' })}
+            <p className="chips">
+              <span>📅 {formatDate(data.current.time, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              <span title="Height above sea level">⛰️ {Math.round(data.elevation)} m above sea level</span>
             </p>
           )}
-          {data && <p className="muted">⛰️ {Math.round(data.elevation)} m above sea level</p>}
         </div>
         <div className="toggle" role="group" aria-label="Temperature unit">
           {[['celsius', '°C'], ['fahrenheit', '°F']].map(([value, label]) => (
@@ -177,22 +179,22 @@ export default function App() {
         <Fragment key={`${shown.latitude},${shown.longitude}`}>
           <section className="hero">
             <div className="icon" aria-hidden="true">{now.icon}</div>
-            <div className="temp">{Math.round(data.current.temperature_2m)}°</div>
+            <div className="temp"><CountUp value={data.current.temperature_2m} />°</div>
             <p>{now.label}</p>
           </section>
 
           <dl className="stats">
             <div className="glass">
               <dt className="muted">Feels like</dt>
-              <dd>{Math.round(data.current.apparent_temperature)}°</dd>
+              <dd><CountUp value={data.current.apparent_temperature} />°</dd>
             </div>
             <div className="glass">
               <dt className="muted">Humidity</dt>
-              <dd>{data.current.relative_humidity_2m}%</dd>
+              <dd><CountUp value={data.current.relative_humidity_2m} />%</dd>
             </div>
             <div className="glass">
               <dt className="muted">Wind</dt>
-              <dd>{Math.round(data.current.wind_speed_10m)} km/h</dd>
+              <dd><CountUp value={data.current.wind_speed_10m} /> km/h</dd>
             </div>
           </dl>
 

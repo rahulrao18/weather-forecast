@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { aqiLevel } from './aqi';
 import { getAirQuality } from './weather';
+import CountUp from './CountUp.jsx';
 
 export default function AirQuality({ latitude, longitude }) {
   // undefined while loading, null when there is not enough data.
@@ -30,7 +31,7 @@ export default function AirQuality({ latitude, longitude }) {
         <p>
           {level ? (
             <>
-              <strong>{aqi}</strong> <span style={{ color: level.color }}>{level.label}</span>
+              <strong><CountUp value={aqi} /></strong> <span style={{ color: level.color }}>{level.label}</span>
             </>
           ) : (
             message
