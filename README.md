@@ -13,15 +13,6 @@ React + Vite weather app using the [Open-Meteo](https://open-meteo.com/) API (no
 
 ## Deploy to GitHub Pages
 
-1. Create an empty repository on GitHub.
-2. Push the code:
+Every push to `main` is tested, built and deployed by `.github/workflows/deploy.yml`.
 
-        git init
-        git add .
-        git commit -m "Weather app"
-        git branch -M main
-        git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-        git push -u origin main
-
-3. Publish: `npm run deploy`
-4. In the repository, open Settings > Pages and select the `gh-pages` branch.
+One-time setup: in the repository, open Settings > Pages and set Source to **GitHub Actions**.
