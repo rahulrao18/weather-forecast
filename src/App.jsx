@@ -27,6 +27,13 @@ function savedNight() {
   return hour < 6 || hour >= 18;
 }
 
+// Cooler temperatures are blue, warmer ones orange, on both °C and °F.
+function tempColor(value, unit) {
+  const celsius = unit === 'fahrenheit' ? ((value - 32) * 5) / 9 : value;
+  const hue = Math.max(0, Math.min(210, 210 - (celsius / 35) * 190));
+  return `hsl(${hue} 90% 62%)`;
+}
+
 // API dates are already local to the city, so format them in UTC to keep the same day.
 const formatDate = (date, options) =>
   new Date(date.slice(0, 10)).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
@@ -126,7 +133,6 @@ export default function App() {
               ? `${now.icon} ${Math.round(data.current.temperature_2m)}° ${place.name}`
               : 'Loading...'
           }
-          onPick={(latitude, longitude) => setPlace({ name: 'Selected location', latitude, longitude })}
         />
         <a className="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
         <form className="search glass" onSubmit={search}>
@@ -201,25 +207,39 @@ export default function App() {
           <AirQuality latitude={shown.latitude} longitude={shown.longitude} />
 
           <section className="forecast glass">
-            <h2>7-day forecast</h2>
+            <div className="forecast-head">
+              <h2>7-day forecast</h2>
+              <span>
+                {Math.round(weekMin)}° to {Math.round(weekMin + weekRange)}°
+              </span>
+            </div>
             <ul>
               {daily.time.map((date, i) => {
                 const day = describe(daily.weather_code[i]);
                 const low = daily.temperature_2m_min[i];
                 const high = daily.temperature_2m_max[i];
                 return (
-                  <li key={date}>
+                  <li key={date} className={i === 0 ? 'today' : undefined}>
                     <span>{i === 0 ? 'Today' : formatDate(date, { weekday: 'short' })}</span>
-                    <span title={day.label} role="img" aria-label={day.label}>{day.icon}</span>
+                    <span className="day-icon" title={day.label} role="img" aria-label={day.label}>{day.icon}</span>
                     <span className="low">{Math.round(low)}°</span>
-                    <span className="bar" aria-hidden="true">
-                      <i
-                        style={{
-                          left: `${((low - weekMin) / weekRange) * 100}%`,
-                          width: `${((high - low) / weekRange) * 100}%`,
-                        }}
-                      />
-                    </span>
+                      <span className="bar" aria-hidden="true">
+                        <i
+                          style={{
+                            left: `${((low - weekMin) / weekRange) * 100}%`,
+                            width: `${((high - low) / weekRange) * 100}%`,
+                            background: `linear-gradient(90deg, ${tempColor(low, unit)}, ${tempColor(high, unit)})`,
+                          }}
+                        />
+                        {/* Today's bar also marks the temperature right now. */}
+                        {i === 0 && (
+                          <b
+                            style={{
+                              left: `${Math.max(0, Math.min(1, (data.current.temperature_2m - weekMin) / weekRange)) * 100}%`,
+                            }}
+                          />
+                        )}
+                      </span>
                     <strong>{Math.round(high)}°</strong>
                   </li>
                 );

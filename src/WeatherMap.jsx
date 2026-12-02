@@ -2,23 +2,29 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-export default function WeatherMap({ latitude, longitude, label, onPick }) {
+export default function WeatherMap({ latitude, longitude, label }) {
   const box = useRef(null);
   const map = useRef(null);
   const pin = useRef(null);
-  // Keeps the click handler current without rebuilding the map.
-  const pick = useRef(onPick);
-  pick.current = onPick;
 
   useEffect(() => {
-    // Scroll-wheel zoom is off so scrolling the page doesn't get stuck on the map.
-    map.current = L.map(box.current, { scrollWheelZoom: false, zoomControl: false, attributionControl: false }).setView([latitude, longitude], 10);
-    L.control.zoom({ position: 'topright' }).addTo(map.current);
+    // A display-only map: it moves when the place changes, never by touch, mouse or keyboard.
+    map.current = L.map(box.current, {
+      zoomControl: false,
+      attributionControl: false,
+      dragging: false,
+      touchZoom: false,
+      doubleClickZoom: false,
+      scrollWheelZoom: false,
+      boxZoom: false,
+      keyboard: false,
+    }).setView([latitude, longitude], 10);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
     }).addTo(map.current);
     pin.current = L.circleMarker([latitude, longitude], {
       className: 'pin',
+      interactive: false,
       radius: 9,
       color: '#fff',
       weight: 3,
@@ -27,10 +33,6 @@ export default function WeatherMap({ latitude, longitude, label, onPick }) {
     })
       .bindTooltip('', { permanent: true, direction: 'top', offset: [0, -10] })
       .addTo(map.current);
-    map.current.on('click', (e) => {
-      const { lat, lng } = e.latlng.wrap();
-      pick.current(lat, lng);
-    });
     return () => map.current.remove();
   }, []);
 
