@@ -27,7 +27,6 @@ export default function WeatherBackground({ scene, isDay }) {
       {open && isDay && <div className="sun" />}
       {open && !isDay && (
         <>
-          <div className="moon" />
           <Particles type="star" count={60} duration={2} />
         </>
       )}
